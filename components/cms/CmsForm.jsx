@@ -54,7 +54,11 @@ function FileInput({ field, value, record, onChange, invalid }) {
       <div className="min-w-0 flex-1 space-y-2">
         <p className="truncate text-xs text-slate-500 dark:text-slate-400">
           {value instanceof File
-            ? `New file: ${fileName} (${(value.size / 1024 / 1024).toFixed(2)} MB)`
+            ? `New file: ${fileName} (${
+                value.size < 1024 * 1024
+                  ? `${Math.round(value.size / 1024)} KB`
+                  : `${(value.size / 1024 / 1024).toFixed(2)} MB`
+              })`
             : value === null
               ? "File will be removed when you save."
               : fileName || "No file selected."}
@@ -112,6 +116,24 @@ function FileInput({ field, value, record, onChange, invalid }) {
             </button>
           )}
         </div>
+        {isImage && (
+          <p className={`text-[11px] leading-relaxed ${
+            value instanceof File && value.size > 200 * 1024
+              ? "text-amber-600 dark:text-amber-400"
+              : "text-slate-500 dark:text-slate-400"
+          }`}>
+            Keep image size around <strong>100–200 KB</strong> for faster loading. Reduce size at{" "}
+            <a
+              href="https://image.pi7.org/reduce-image-size-in-kb"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-0.5 font-semibold text-cyan-700 underline underline-offset-2 hover:text-cyan-800 dark:text-cyan-400 dark:hover:text-cyan-300"
+            >
+              image.pi7.org/reduce-image-size-in-kb
+              <ExternalLink size={10} />
+            </a>
+          </p>
+        )}
       </div>
     </div>
   )
@@ -186,7 +208,7 @@ export function validate(fields, values) {
   return errors
 }
 
-export default function CmsForm({ fields, values, record, errors, onFieldChange, saving }) {
+export default function CmsForm({ fields, values, record, errors, onFieldChange, saving, renderFieldExtra }) {
   const visible = useMemo(() => fields.filter((f) => !f.showIf || f.showIf(values)), [fields, values])
 
   return (
@@ -194,14 +216,32 @@ export default function CmsForm({ fields, values, record, errors, onFieldChange,
       {visible.map((f) => {
         const err = errors[f.name]
         const inline = f.type === "bool"
+        const len = f.charHint ? String(values[f.name] ?? "").trim().length : 0
+        const inRange = f.charHint && len >= f.charHint.min && len <= f.charHint.max
         return (
           <div key={f.name} className={inline ? "flex items-center justify-between gap-4 rounded-lg border border-slate-200 px-4 py-3 dark:border-slate-800" : "space-y-1.5"}>
-            <label htmlFor={`cms-${f.name}`} className="block text-sm font-medium text-slate-700 dark:text-slate-200">
-              {f.label}
-              {f.required && <span className="ml-0.5 text-red-500">*</span>}
-              {inline && f.help && <span className="block text-xs font-normal text-slate-400">{f.help}</span>}
-            </label>
+            <div className={inline ? "" : "flex items-center justify-between gap-2"}>
+              <label htmlFor={`cms-${f.name}`} className="block text-sm font-medium text-slate-700 dark:text-slate-200">
+                {f.label}
+                {f.required && <span className="ml-0.5 text-red-500">*</span>}
+                {inline && f.help && <span className="block text-xs font-normal text-slate-400">{f.help}</span>}
+              </label>
+              {f.charHint && (
+                <span
+                  className={`text-[11px] font-medium tabular-nums ${
+                    len === 0
+                      ? "text-slate-400"
+                      : inRange
+                        ? "text-emerald-600 dark:text-emerald-400"
+                        : "text-amber-600 dark:text-amber-400"
+                  }`}
+                >
+                  {len} / {f.charHint.min}–{f.charHint.max} chars
+                </span>
+              )}
+            </div>
             <FieldInput field={f} value={values[f.name]} record={record} invalid={Boolean(err)} onChange={(v) => onFieldChange(f.name, v)} />
+            {renderFieldExtra?.(f)}
             {!inline && f.help && !err && <p className="text-xs text-slate-400 dark:text-slate-500">{f.help}</p>}
             {err && <p className="text-xs font-medium text-red-600 dark:text-red-400">{err}</p>}
           </div>

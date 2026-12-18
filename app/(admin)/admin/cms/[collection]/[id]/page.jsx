@@ -10,6 +10,7 @@ import { getCmsCollection } from "@/lib/cms/config"
 import { createCrud, parseError, recordToValues } from "@/lib/cms/client"
 import { toast } from "@/lib/toast"
 import CmsForm, { validate } from "@/components/cms/CmsForm"
+import BlogAiAssistant, { CopyBlogImagePromptButton } from "@/components/cms/BlogAiAssistant"
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -206,6 +207,7 @@ export default function CmsEditPage() {
                   <span>{formError}</span>
                 </div>
               )}
+              {cfg.route === "blogs" && <BlogAiAssistant values={values} isNew={isNew} />}
               <CmsForm
                 fields={cfg.fields}
                 values={values}
@@ -213,6 +215,19 @@ export default function CmsEditPage() {
                 errors={errors}
                 saving={saving}
                 onFieldChange={onFieldChange}
+                renderFieldExtra={
+                  cfg.route === "blogs"
+                    ? (field) =>
+                        field.name === "img" ? (
+                          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                            <CopyBlogImagePromptButton values={values} />
+                            <span className="text-[11px] text-slate-400 dark:text-slate-500">
+                              Uses Title (topic) &amp; Author (brand) from above.
+                            </span>
+                          </div>
+                        ) : null
+                    : undefined
+                }
               />
             </>
           )}
