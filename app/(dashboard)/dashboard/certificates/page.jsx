@@ -31,7 +31,7 @@ export default function UserCertificatesPage() {
       const result = await pb.collection("conf_certificates").getList(1, 50, {
         filter: `user = "${user.id}"`,
         sort: "-created",
-        expand: "registration",
+        expand: "registration,conference",
       })
       setCertificates(result.items || [])
     } catch (err) {
@@ -55,7 +55,7 @@ export default function UserCertificatesPage() {
             My Certificates
           </h1>
           <p className="m-0 text-sm text-slate-500 dark:text-slate-400">
-            Track certificate requests, download issued certificates, and verify credentials
+            Download and verify certificates issued to you by ZEP Research
           </p>
         </div>
       </div>
@@ -77,10 +77,10 @@ export default function UserCertificatesPage() {
                 <Award size={28} />
               </div>
               <h3 className="text-base font-semibold text-slate-800 dark:text-slate-100">
-                No certificates requested yet
+                No certificates yet
               </h3>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                You can request certificates for completed conference registrations.
+                Certificates issued to you for speaking or committee roles will appear here.
               </p>
               <Link
                 href="/dashboard/conferences"
@@ -106,11 +106,11 @@ export default function UserCertificatesPage() {
 
                     <div className="min-w-[220px] flex-1">
                       <h4 className="text-[15px] font-semibold text-slate-800 dark:text-slate-100">
-                        {cert.expand?.registration?.ticket_name || `Certificate ${cert.certificate_no}`}
+                        {cert.expand?.conference?.title || cert.expand?.registration?.ticket_name || `Certificate ${cert.certificate_no}`}
                       </h4>
                       <div className="mt-1 flex flex-wrap gap-4 text-xs text-slate-500 dark:text-slate-400">
                         <span>
-                          Type: <strong className="font-semibold capitalize">{cert.certificate_type || "participation"}</strong>
+                          Type: <strong className="font-semibold capitalize">{cert.role_title || cert.certificate_type || "participation"}</strong>
                         </span>
                         <span>
                           No: <code className="rounded bg-slate-100 px-1.5 py-0.5 dark:bg-slate-800">{cert.certificate_no}</code>

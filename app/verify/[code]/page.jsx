@@ -12,16 +12,16 @@ export default async function VerifyPage({ params }) {
   try {
     const pb = await createServerClient();
     certificate = await pb.collection('conf_certificates').getFirstListItem(
-      `verification_code = "${code}"`,
-      { expand: 'user,registration' }
+      pb.filter('verification_code = {:code}', { code }),
+      { expand: 'user,registration,conference' }
     );
   } catch {
     // 2. Fallback to service client (superuser/unauthenticated)
     try {
       const servicePb = await getServiceClient();
       certificate = await servicePb.collection('conf_certificates').getFirstListItem(
-        `verification_code = "${code}"`,
-        { expand: 'user,registration' }
+        servicePb.filter('verification_code = {:code}', { code }),
+        { expand: 'user,registration,conference' }
       );
     } catch (err) {
       console.error('Failed to find certificate for verification code:', code, err);
@@ -86,9 +86,9 @@ export default async function VerifyPage({ params }) {
     );
   }
 
-  const userName = certificate.expand?.user?.name || certificate.expand?.registration?.fullname || "Participant";
-  const confTitle = certificate.expand?.registration?.ticket_name || "ZEP Research Conference";
-  const certType = certificate.certificate_type || "Participation";
+  const userName = certificate.name_on_certificate || certificate.expand?.user?.name || certificate.expand?.registration?.fullname || "Participant";
+  const confTitle = certificate.expand?.conference?.title || certificate.expand?.registration?.ticket_name || "ZEP Research Conference";
+  const certType = certificate.role_title || certificate.certificate_type || "Participation";
   const isGenerated = certificate.status === "generated" || certificate.status === "sent";
 
   const issueDate = certificate.issue_date
@@ -178,7 +178,9 @@ export default async function VerifyPage({ params }) {
               Certificate Type & Event
             </div>
             <div style={{ fontSize: "14px", fontWeight: 600, color: "#334155", marginTop: "2px" }}>
-              Certificate of {certType.charAt(0).toUpperCase() + certType.slice(1)}
+              {["participation", "presentation"].includes(certType.toLowerCase())
+                ? `Certificate of ${certType.charAt(0).toUpperCase() + certType.slice(1)}`
+                : `Certificate of Appreciation · ${certType.replace(/\b\w/g, (ch) => ch.toUpperCase())}`}
             </div>
             <div style={{ fontSize: "13px", color: "#64748b", marginTop: "2px" }}>
               {confTitle}

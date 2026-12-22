@@ -79,7 +79,7 @@ function MembershipCard() {
           {/* Trial headline */}
           <div className="shrink-0">
             <div className="flex items-end gap-1 leading-none">
-              <span className="text-4xl font-semibold text-gray-900 dark:text-white tracking-tight">30 Days</span>
+              <span className="text-4xl font-semibold text-gray-900 dark:text-white tracking-tight">1 Year</span>
               <span className="text-xs text-gray-500 dark:text-gray-400 mb-0.5">free</span>
             </div>
             <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">

@@ -21,7 +21,7 @@ const adminNavItems = [
   { label: "Registrations", href: "/admin/registrations", icon: CalendarDays },
   { label: "Conf. Submissions", href: "/admin/conference-submissions", icon: Send },
   { label: "Journal Submissions", href: "/admin/submissions", icon: FileText },
-  { label: "Certificates Queue", href: "/admin/certificates", icon: Award },
+  { label: "Certificates", href: "/admin/certificates", icon: Award },
   { label: "Website Content", href: "/admin/cms", icon: Newspaper },
 ]
 

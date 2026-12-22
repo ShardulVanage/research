@@ -4,13 +4,11 @@ import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
 import pb from "@/lib/pocketbase"
-import RequestCertificateButton from "@/components/dashboard/RequestCertificateButton"
-import { ArrowLeft, Calendar, MapPin, Award, User, Mail, Building, Ticket } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 
 export default function RegistrationDetailPage() {
   const params = useParams()
   const [registration, setRegistration] = useState(null)
-  const [certificateStatus, setCertificateStatus] = useState(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -24,15 +22,6 @@ export default function RegistrationDetailPage() {
     try {
       const reg = await pb.collection("conf_registration").getOne(params.id)
       setRegistration(reg)
-
-      // Check existing certificate for this registration
-      const certs = await pb.collection("conf_certificates").getFullList({
-        filter: pb.filter('registration = {:reg} && status != "rejected"', { reg: params.id }),
-      }).catch(() => [])
-
-      if (certs.length > 0) {
-        setCertificateStatus(certs[0].status)
-      }
     } catch (err) {
       console.error("Error loading registration detail:", err)
     } finally {
@@ -60,7 +49,6 @@ export default function RegistrationDetailPage() {
   }
 
   const confDate = registration.conf_date ? new Date(registration.conf_date) : null
-  const hasEnded = confDate ? confDate < new Date() : true
 
   return (
     <div>
@@ -83,7 +71,7 @@ export default function RegistrationDetailPage() {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 640px)", gap: 24 }}>
         <div className="admin-table-card">
           <div className="admin-table-header">
             <h2>Registration Information</h2>
@@ -117,33 +105,6 @@ export default function RegistrationDetailPage() {
           </div>
         </div>
 
-        <div className="admin-table-card">
-          <div className="admin-table-header">
-            <h2>Certificate Options</h2>
-          </div>
-          <div style={{ padding: 20 }}>
-            <div style={{
-              background: "#f8fafc",
-              border: "1px solid #e2e8f0",
-              borderRadius: 12,
-              padding: 20,
-              textAlign: "center"
-            }}>
-              <Award size={36} color="#3b82f6" style={{ margin: "0 auto 12px" }} />
-              <h3 style={{ fontSize: 16, fontWeight: 700, color: "#1e293b", margin: "0 0 6px" }}>
-                Participation Certificate
-              </h3>
-              <p style={{ fontSize: 13, color: "#64748b", margin: "0 0 20px" }}>
-                Official certificate verifying your participation in this conference.
-              </p>
-              <RequestCertificateButton
-                registrationId={registration.id}
-                conferenceEnded={hasEnded}
-                existingStatus={certificateStatus}
-              />
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   )

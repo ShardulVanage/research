@@ -15,7 +15,6 @@ import {
   registrationConference,
   registrationDate,
 } from "@/lib/conference-utils"
-import RequestCertificateButton from "@/components/dashboard/RequestCertificateButton"
 import RefreshDashboardButton from "@/components/dashboard/RefreshDashboardButton"
 import {
   CalendarDays,
@@ -192,9 +191,6 @@ export default function DashboardPage() {
                             <MapPin size={13} /> {place} · {formatDate(confDate)}
                           </p>
                         </div>
-                        {!isUpcoming && (
-                          <RequestCertificateButton registrationId={reg.id} conferenceEnded />
-                        )}
                       </div>
                       <div className="zd-tiles">
                         {tiles.map(({ label, icon: Icon, href, tone, external }) =>

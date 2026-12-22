@@ -16,6 +16,7 @@ const STATUS_STYLES = {
   requested: "bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-400",
   generated: "bg-cyan-50 text-cyan-700 dark:bg-cyan-500/10 dark:text-cyan-400",
   sent: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
+  emailed: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400",
 }
 
 // Shared shell for the two "recent activity" panels — kept in this file
@@ -99,7 +100,7 @@ export default function AdminOverviewPage() {
       // Fetch recent certificates
       const recentCerts = await pb.collection("conf_certificates").getList(1, 5, {
         sort: "-created",
-        expand: "user",
+        expand: "user,conference",
       }).catch(() => ({ items: [] }))
       setRecentCertificates(recentCerts.items || [])
     } catch (err) {
@@ -204,12 +205,12 @@ export default function AdminOverviewPage() {
         />
 
         <ActivityCard
-          title="Recent Certificate Requests"
+          title="Recently Issued Certificates"
           href="/admin/certificates"
           loading={loading}
           items={recentCertificates}
           emptyIcon={Award}
-          emptyLabel="No certificate requests yet"
+          emptyLabel="No certificates issued yet"
           renderItem={(cert) => (
             <div key={cert.id} className="flex items-center gap-3 py-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cyan-50 text-cyan-600 dark:bg-cyan-500/10 dark:text-cyan-400">
@@ -217,18 +218,19 @@ export default function AdminOverviewPage() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  {cert.certificate_no || `CERT-${cert.id.slice(0, 6)}`}
+                  {cert.name_on_certificate || cert.expand?.user?.name || cert.certificate_no}
                 </div>
                 <div className="truncate text-xs capitalize text-slate-400 dark:text-slate-500">
-                  {cert.certificate_type || "participation"}
+                  {cert.role_title || cert.certificate_type || "participation"}
+                  {cert.expand?.conference?.short_form ? ` · ${cert.expand.conference.short_form}` : ""}
                 </div>
               </div>
               <span
                 className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
-                  STATUS_STYLES[cert.status] || STATUS_STYLES.requested
+                  STATUS_STYLES[cert.emailed_at ? "emailed" : cert.status] || STATUS_STYLES.generated
                 }`}
               >
-                {cert.status || "requested"}
+                {cert.emailed_at ? "emailed" : cert.status || "generated"}
               </span>
             </div>
           )}
@@ -248,10 +250,10 @@ export default function AdminOverviewPage() {
             <Users size={16} /> Manage Users
           </Link>
           <Link
-            href="/admin/certificates"
+            href="/admin/certificates/generate"
             className="inline-flex items-center gap-2 rounded-lg bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-700"
           >
-            <Award size={16} /> Process Certificates
+            <Award size={16} /> Issue Certificates
           </Link>
           <Link
             href="/admin/registrations"

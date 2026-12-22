@@ -4,7 +4,6 @@ import { useEffect } from "react"
 import Link from "next/link"
 import { useDashboardData } from "@/contexts/dashboard-context"
 import RefreshDashboardButton from "@/components/dashboard/RefreshDashboardButton"
-import RequestCertificateButton from "@/components/dashboard/RequestCertificateButton"
 import { useAuth } from "@/contexts/auth-context"
 import {
   conferenceImage,
@@ -189,7 +188,6 @@ export default function MyConferencesPage() {
                       >
                         <Eye size={12} /> Details
                       </Link>
-                      <RequestCertificateButton registrationId={reg.id} conferenceEnded={!isUpcoming} />
                     </div>
                   </div>
                 )

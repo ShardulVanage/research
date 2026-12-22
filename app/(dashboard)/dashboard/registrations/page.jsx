@@ -5,7 +5,6 @@ import Link from "next/link"
 import { useAuth } from "@/contexts/auth-context"
 import { useDashboardData } from "@/contexts/dashboard-context"
 import RefreshDashboardButton from "@/components/dashboard/RefreshDashboardButton"
-import RequestCertificateButton from "@/components/dashboard/RequestCertificateButton"
 import { CalendarDays, MapPin, ArrowLeft, Clock, Award } from "lucide-react"
 
 export default function RegistrationsPage() {
@@ -140,11 +139,6 @@ export default function RegistrationsPage() {
                       >
                         {isUpcoming ? "Upcoming" : "Registered"}
                       </span>
-                      {/* Request Certificate Button */}
-                      <RequestCertificateButton
-                        registrationId={reg.id}
-                        conferenceEnded={!isUpcoming}
-                      />
                     </div>
                   </div>
                 )
